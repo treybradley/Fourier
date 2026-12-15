@@ -591,11 +591,12 @@ export function GridApp() {
       onDragOver={handlePageDragOver}
       onDrop={handlePageDrop}
     >
-      <div className="flex flex-wrap items-center justify-between gap-y-2 flex-shrink-0">
-        <span className="text-white/90 text-[9px] font-mono tracking-widest uppercase">
+      <div className="flex flex-col gap-2 flex-shrink-0">
+        <span className="text-white/90 text-[9px] font-mono tracking-widest uppercase tabular-nums">
+          {`9 pads · ${state.bars} bar${state.bars > 1 ? "s" : ""} · ${totalStepsForBars(state.bars, state.subdivision)} steps`}
           {state.isPlaying
-            ? `step ${state.currentStep + 1}/${totalStepsForBars(state.bars, state.subdivision)} · bar ${Math.floor(Math.max(0, state.currentStep) / stepsPerBar(state.subdivision)) + 1}/${state.bars}`
-            : `9 pads · ${state.bars} bar${state.bars > 1 ? "s" : ""} · ${totalStepsForBars(state.bars, state.subdivision)} steps`}
+            ? ` · step ${state.currentStep + 1}/${totalStepsForBars(state.bars, state.subdivision)} · bar ${Math.floor(Math.max(0, state.currentStep) / stepsPerBar(state.subdivision)) + 1}/${state.bars}`
+            : null}
         </span>
         <Transport
           state={state}
