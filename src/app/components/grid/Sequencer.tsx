@@ -30,8 +30,9 @@ interface SequencerProps {
 const LABEL_W = 108;
 /** Hit dots are always this size — never stretch with the cell. */
 const DOT_SIZE = 14;
-const MIN_STEP_MOBILE = 36;
-const MIN_STEP_DESKTOP = 24;
+/** Floor cell width so 32-div grids stay tappable (scroll when denser). */
+const MIN_STEP_MOBILE = 40;
+const MIN_STEP_DESKTOP = 28;
 
 export function Sequencer({
   pads,
@@ -303,12 +304,14 @@ export function Sequencer({
                       <button
                         key={step}
                         type="button"
+                        aria-label={`Toggle step ${step + 1}`}
                         className="flex items-center justify-center touch-manipulation"
                         style={{
                           width: fillsWidth
                             ? `calc(100% / ${totalSteps})`
                             : stepW,
-                          minWidth: fillsWidth ? 0 : stepW,
+                          minWidth: fillsWidth ? minStep : stepW,
+                          minHeight: minStep,
                           flex: fillsWidth ? "1 1 0" : undefined,
                           touchAction: "manipulation",
                           borderLeft:

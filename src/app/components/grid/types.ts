@@ -23,9 +23,9 @@ export type PatternBars = 1 | 2 | 4;
 
 /**
  * Step grid resolution within each beat.
- * 1/4 → "1234", 1/8 → "1&2&3&4&", 1/16 → "1e&a2e&a3e&a4e&a"
+ * 1/4 → "1234", 1/8 → "1&2&3&4&", 1/16 → "1e&a…", 1/32 → denser 16th grid
  */
-export type Subdivision = "1/4" | "1/8" | "1/16";
+export type Subdivision = "1/4" | "1/8" | "1/16" | "1/32";
 
 /** @deprecated Use stepsPerBar(subdivision) — kept for older imports. */
 export const STEPS_PER_BAR = 16;
@@ -35,6 +35,7 @@ export const STEPS_PER_BEAT: Record<Subdivision, number> = {
   "1/4": 1,
   "1/8": 2,
   "1/16": 4,
+  "1/32": 8,
 };
 
 /** Transport Div control — short labels; grid headers use count syllables. */
@@ -46,12 +47,18 @@ export const SUBDIVISION_OPTIONS: {
   { id: "1/4", label: "4", title: "Quarter notes — 1 2 3 4" },
   { id: "1/8", label: "8", title: "Eighth notes — 1 & 2 & 3 & 4 &" },
   { id: "1/16", label: "16", title: "Sixteenth notes — 1 e & a 2 e & a …" },
+  { id: "1/32", label: "32", title: "Thirty-second notes — dense 1 e & a grid" },
 ];
 
 export function parseSubdivision(value: unknown): Subdivision {
-  if (value === "1/4" || value === "1/8" || value === "1/16") return value;
-  // Legacy 1/32 grids collapse to sixteenths
-  if (value === "1/32") return "1/16";
+  if (
+    value === "1/4" ||
+    value === "1/8" ||
+    value === "1/16" ||
+    value === "1/32"
+  ) {
+    return value;
+  }
   return "1/16";
 }
 
@@ -59,7 +66,8 @@ export function parseSubdivision(value: unknown): Subdivision {
  * Drum-count syllable for a step within a bar:
  * 1/4 → 1 2 3 4
  * 1/8 → 1 & 2 & 3 & 4 &
- * 1/16 → 1 e & a 2 e & a 3 e & a 4 e & a
+ * 1/16 → 1 e & a 2 e & a …
+ * 1/32 → same syllables on even 16ths; · on the in-between 32nds
  */
 export function stepCountLabel(
   stepInBar: number,
@@ -70,6 +78,14 @@ export function stepCountLabel(
   const sub = stepInBar % spb;
   if (subdivision === "1/4") return String(beat);
   if (subdivision === "1/8") return sub === 0 ? String(beat) : "&";
+  if (subdivision === "1/32") {
+    if (sub % 2 === 1) return "·";
+    const s16 = sub / 2;
+    if (s16 === 0) return String(beat);
+    if (s16 === 1) return "e";
+    if (s16 === 2) return "&";
+    return "a";
+  }
   // 1/16
   if (sub === 0) return String(beat);
   if (sub === 1) return "e";
